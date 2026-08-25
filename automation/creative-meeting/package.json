@@ -1,0 +1,21 @@
+{
+  "name": "creative-meeting-automation",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "クリエイティブチーム定例（月・木 10:00）の運用自動化: Notionアジェンダ生成 / Slackアラート / Google Meet文字起こし→議事録 / ナレッジ共有",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "personal-alert": "node jobs/personal-alert.mjs",
+    "team-alert": "node jobs/team-alert.mjs",
+    "sync-agenda": "node jobs/sync-agenda.mjs",
+    "post-meeting": "node jobs/post-meeting.mjs",
+    "inspect": "node jobs/inspect-notion.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.120.0",
+    "zod": "^3.25.0"
+  }
+}

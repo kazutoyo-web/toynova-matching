@@ -1,0 +1,90 @@
+# クリエイティブチーム定例（月・木 10:00 JST）の運用自動化
+# 設計書: docs/creative-meeting/DESIGN.md
+# 注意: scheduleトリガーはデフォルトブランチ(main)にマージされてから有効になる
+name: creative-meeting
+
+on:
+  schedule:
+    - cron: "0 3 * * 3,5"   # 水・金 12:00 JST → personal-alert（三谷さん個人DMリマインド）
+    - cron: "0 8 * * 3,5"   # 水・金 17:00 JST → team-alert（チーム向けアラート＋持ち込み同期）
+    - cron: "0 0 * * 1,4"   # 月・木 09:00 JST → sync-agenda（持ち込みアジェンダ最終同期）
+    - cron: "30 2 * * 1,4"  # 月・木 11:30 JST → post-meeting（議事録生成）
+    - cron: "30 4 * * 1,4"  # 月・木 13:30 JST → post-meeting（文字起こし未生成時の再試行）
+    - cron: "30 6 * * 1,4"  # 月・木 15:30 JST → post-meeting（同再試行）
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 実行するジョブ
+        type: choice
+        required: true
+        options:
+          - personal-alert
+          - team-alert
+          - sync-agenda
+          - post-meeting
+          - inspect-notion
+      date:
+        description: 基準日 YYYY-MM-DD（省略時はJSTの今日）
+        required: false
+      dry_run:
+        description: Slack/Notionへ書き込まずに動作確認する
+        type: boolean
+        default: false
+
+concurrency:
+  group: creative-meeting
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: automation/creative-meeting
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 実行ジョブの判定
+        id: pick
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_JOB: ${{ inputs.job }}
+        run: |
+          if [ -n "$INPUT_JOB" ]; then
+            JOB="$INPUT_JOB"
+          else
+            case "$SCHEDULE" in
+              "0 3 * * 3,5") JOB=personal-alert ;;
+              "0 8 * * 3,5") JOB=team-alert ;;
+              "0 0 * * 1,4") JOB=sync-agenda ;;
+              "30 2 * * 1,4"|"30 4 * * 1,4"|"30 6 * * 1,4") JOB=post-meeting ;;
+              *) echo "未知のスケジュール: $SCHEDULE" && exit 1 ;;
+            esac
+          fi
+          echo "job=$JOB" >> "$GITHUB_OUTPUT"
+          echo "実行ジョブ: $JOB"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: automation/creative-meeting/package-lock.json
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: 実行
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GDRIVE_TRANSCRIPT_FOLDER_ID: ${{ secrets.GDRIVE_TRANSCRIPT_FOLDER_ID }}
+          MEETING_DATE: ${{ inputs.date }}
+          DRY_RUN: ${{ inputs.dry_run == true && '1' || '' }}
+        run: |
+          if [ -z "$NOTION_TOKEN" ]; then
+            echo "::notice::Secrets未設定のためスキップしました。docs/creative-meeting/DESIGN.md のセットアップ手順を参照してください"
+            exit 0
+          fi
+          node "jobs/${{ steps.pick.outputs.job }}.mjs"

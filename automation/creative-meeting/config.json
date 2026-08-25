@@ -1,0 +1,58 @@
+{
+  "meeting": {
+    "name": "クリエイティブ定例",
+    "days": [1, 4],
+    "time": "10:00",
+    "durationMinutes": 60,
+    "skipDates": []
+  },
+  "notion": {
+    "databaseId": "37cfbb274b9480b28dc3ee2b03d69b4d",
+    "templatePageId": "3c6fbb274b94802aa008db294e8b6f1d",
+    "titleTemplate": "{yymmdd} クリエイティブ定例",
+    "dateProperty": "",
+    "sections": {
+      "carryover": "🔁 前回からの引き継ぎ",
+      "prevDecisions": "前回の決定事項",
+      "prevNext": "前回からのネクスト",
+      "preparation": "📋 事前準備チェック",
+      "personal": "💬 持ち込みアジェンダ（Slackから自動反映）",
+      "decisions": "✅ 決定事項",
+      "next": "⏭️ ネクスト",
+      "minutes": "📝 議事録（自動生成）"
+    },
+    "sectionMatch": {
+      "carryover": "前回からの引き継ぎ",
+      "preparation": "事前準備チェック",
+      "personal": "持ち込みアジェンダ",
+      "decisions": "決定事項",
+      "next": "ネクスト",
+      "minutes": "議事録"
+    }
+  },
+  "slack": {
+    "alertChannelId": "C05SK63C048",
+    "alertThreadTs": "1787660467.206299",
+    "knowledgeChannelId": "C0BPRK82L57",
+    "mentionUserIds": ["U0272CF9ZA9", "U01E9JWDVD4", "U01J90P1VE0", "U05M292Q6HJ"],
+    "personalUserId": "UGJCAPQCR"
+  },
+  "preparation": {
+    "1": [
+      "Asanaの更新を完了させる"
+    ],
+    "4": [
+      "Asanaの更新を完了させる",
+      "原価管理シートの更新（HubSpotとの差分がない ／ 口頭受注以上の原価が記載されている ／ 変動しそうなものは変動理由も記載されている）\nhttps://docs.google.com/spreadsheets/d/1EN2nE6knGhApGtZ1SPRPe2ESZaK3t1HH-5oUODLlxxc/edit?gid=1658524131#gid=1658524131"
+    ]
+  },
+  "claude": {
+    "model": "claude-opus-5",
+    "fallbackModel": "claude-opus-4-8",
+    "maxTranscriptChars": 400000
+  },
+  "google": {
+    "transcriptNamePattern": "文字起こし|Transcript|Gemini",
+    "searchWindowHours": 10
+  }
+}
